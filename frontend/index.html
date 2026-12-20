@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manajemen Resep</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-meta: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-light: #f1f5f9;
+      --input-bg: #ffffff;
+      --badge-bg: #f1f5f9;
+      --badge-text: #334155;
+      --empty-icon: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success-bg: #ecfdf5;
+      --success-text: #047857;
+      --success-border: #a7f3d0;
+      --error-bg: #fef2f2;
+      --error-text: #b91c1c;
+      --error-border: #fecaca;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Variabel Mode Gelap */
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #263349;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-meta: #94a3b8;
+      --muted: #94a3b8;
+      --border: #334155;
+      --border-light: #273449;
+      --input-bg: #0f172a;
+      --badge-bg: #334155;
+      --badge-text: #e2e8f0;
+      --empty-icon: #475569;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-text: #6ee7b7;
+      --success-border: rgba(16, 185, 129, 0.3);
+      --error-bg: rgba(239, 68, 68, 0.14);
+      --error-text: #fca5a5;
+      --error-border: rgba(239, 68, 68, 0.3);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Arabic', 'Noto Sans SC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Language Dropdown */
+    .lang-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .lang-select-wrap:hover {
+      border-color: var(--primary);
+    }
+
+    .lang-select-wrap i {
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .lang-select {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      padding: 0;
+      width: auto;
+    }
+
+    .lang-select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+    }
+
+    .theme-toggle i {
+      width: 15px;
+      height: 15px;
+    }
+
+    .api-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--success-text);
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .api-badge.offline {
+      color: var(--error-text);
+      background: var(--error-bg);
+      border-color: var(--error-border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .api-badge.offline .dot {
+      background: #ef4444;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1180px;
+      margin: 28px auto;
+      padding: 0 24px 40px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .card-title i {
+      width: 18px;
+      height: 18px;
+      color: var(--primary);
+    }
+
+    .card-body {
+      padding: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    label i {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+    }
+
+    .optional {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--input-bg);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.25s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--muted);
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-icon {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      color: var(--text);
+      border-color: var(--primary);
+      background: var(--surface-hover);
+    }
+
+    /* Alert */
+    .alert {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert.show {
+      display: flex;
+    }
+
+    .alert.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .alert.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+    }
+
+    .alert i {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    thead {
+      background: var(--surface-hover);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      text-align: start;
+      padding: 12px 18px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    .code-badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .recipe-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .meta-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-meta);
+      white-space: nowrap;
+    }
+
+    .meta-cell i {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+    }
+
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--badge-text);
+      background: var(--badge-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state i {
+      width: 40px;
+      height: 40px;
+      color: var(--empty-icon);
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="chef-hat"></i>
+        </div>
+        <div>
+          <h1 id="brandTitle">Manajemen Resep</h1>
+          <p id="brandSubtitle">Kelola dan pantau data resep makanan secara terstruktur</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="lang-select-wrap" title="Pilih Bahasa / Language">
+          <i data-lucide="languages"></i>
+          <select id="langSelect" class="lang-select" aria-label="Pilih Bahasa">
+            <option value="id">ID - Indonesia</option>
+            <option value="en">EN - English</option>
+            <option value="ar">AR - العربية</option>
+            <option value="zh">ZH - 中文</option>
+            <option value="ja">JA - 日本語</option>
+          </select>
+        </div>
+
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Ganti Tema">
+          <i id="themeIcon" data-lucide="moon"></i>
+          <span id="themeText">Mode Gelap</span>
+        </button>
+
+        <div class="api-badge" id="apiStatus">
+          <span class="dot"></span>
+          <span id="apiStatusText">Terhubung ke API</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i data-lucide="plus-circle"></i>
+          <span id="formCardTitle">Tambah Resep Baru</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <form id="recipeForm" novalidate>
+          <div class="form-group">
+            <label for="name">
+              <i data-lucide="utensils"></i>
+              <span id="labelName">Nama Resep</span>
+            </label>
+            <input
+              type="text"
+              id="name"
+              placeholder="Contoh: Nasi Goreng Spesial"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="code">
+              <i data-lucide="hash"></i>
+              <span id="labelCode">Kode Resep</span>
+            </label>
+            <input
+              type="text"
+              id="code"
+              placeholder="Contoh: RCP-001"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="duration">
+                <i data-lucide="clock"></i>
+                <span id="labelDuration">Durasi (menit)</span>
+              </label>
+              <input
+                type="number"
+                id="duration"
+                placeholder="20"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="servings">
+                <i data-lucide="users"></i>
+                <span id="labelServings">Porsi</span>
+              </label>
+              <input
+                type="number"
+                id="servings"
+                placeholder="2"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="category">
+              <i data-lucide="tag"></i>
+              <span id="labelCategory">Kategori</span>
+            </label>
+            <input
+              type="text"
+              id="category"
+              placeholder="Contoh: Makanan"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="instructions">
+              <i data-lucide="file-text"></i>
+              <span id="labelInstructions">Instruksi</span>
+              <span class="optional" id="labelOptional">(opsional)</span>
+            </label>
+            <textarea
+              id="instructions"
+              placeholder="Tuliskan langkah pembuatan secara singkat..."
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <i data-lucide="save"></i>
+            <span id="submitBtnText">Simpan Resep</span>
+          </button>
+        </form>
+
+        <div id="alertBox" class="alert" role="alert">
+          <i id="alertIcon" data-lucide="check-circle-2"></i>
+          <div id="alertMessage"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i data-lucide="book-open"></i>
+          <span id="listCardTitle">Daftar Resep</span>
+          <span class="count-pill" id="recipeCount">0 resep</span>
+        </div>
+        <button type="button" class="btn-icon" onclick="loadRecipes()" id="refreshBtn" title="Muat ulang data">
+          <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+          <span id="refreshBtnText">Segarkan</span>
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th id="thCode">Kode</th>
+              <th id="thName">Nama Resep</th>
+              <th id="thDuration">Durasi</th>
+              <th id="thServings">Porsi</th>
+              <th id="thCategory">Kategori</th>
+            </tr>
+          </thead>
+          <tbody id="recipeTableBody">
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <i data-lucide="inbox"></i>
+                  <p id="loadingText">Memuat data resep...</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = 'http://localhost:3000/recipes';
+    const form = document.getElementById('recipeForm');
+    const tableBody = document.getElementById('recipeTableBody');
+    const recipeCount = document.getElementById('recipeCount');
+    const alertBox = document.getElementById('alertBox');
+    const alertMessage = document.getElementById('alertMessage');
+    const alertIcon = document.getElementById('alertIcon');
+    const submitBtn = document.getElementById('submitBtn');
+    const apiStatus = document.getElementById('apiStatus');
+    const langSelect = document.getElementById('langSelect');
+
+    let isApiOnline = true;
+    let cachedRecipes = [];
+    let currentLang = localStorage.getItem('lang') || 'id';
+
+    const translations = {
+      id: {
+        dir: 'ltr',
+        pageTitle: 'Manajemen Resep',
+        brandTitle: 'Manajemen Resep',
+        brandSubtitle: 'Kelola dan pantau data resep makanan secara terstruktur',
+        darkMode: 'Mode Gelap',
+        lightMode: 'Mode Terang',
+        apiOnline: 'Terhubung ke API',
+        apiOffline: 'API Terputus',
+        formCardTitle: 'Tambah Resep Baru',
+        labelName: 'Nama Resep',
+        phName: 'Contoh: Nasi Goreng Spesial',
+        labelCode: 'Kode Resep',
+        phCode: 'Contoh: RCP-001',
+        labelDuration: 'Durasi (menit)',
+        labelServings: 'Porsi',
+        labelCategory: 'Kategori',
+        phCategory: 'Contoh: Makanan',
+        labelInstructions: 'Instruksi',
+        labelOptional: '(opsional)',
+        phInstructions: 'Tuliskan langkah pembuatan secara singkat...',
+        submitBtn: 'Simpan Resep',
+        listCardTitle: 'Daftar Resep',
+        refreshBtn: 'Segarkan',
+        refreshTitle: 'Muat ulang data',
+        thCode: 'Kode',
+        thName: 'Nama Resep',
+        thDuration: 'Durasi',
+        thServings: 'Porsi',
+        thCategory: 'Kategori',
+        recipeUnit: 'resep',
+        minuteUnit: 'menit',
+        servingUnit: 'porsi',
+        loading: 'Memuat data resep...',
+        empty: 'Belum ada resep tersimpan. Tambahkan resep pertama Anda.',
+        errorBackend: 'Tidak dapat terhubung ke backend (http://localhost:3000).',
+        errorSave: 'Terjadi kesalahan saat menyimpan data.',
+        errorConnect: 'Gagal terhubung ke server backend.',
+        saveSuccess: (name, code) => `Resep "${name}" (${code}) berhasil disimpan!`
+      },
+      en: {
+        dir: 'ltr',
+        pageTitle: 'Recipe Management',
+        brandTitle: 'Recipe Management',
+        brandSubtitle: 'Manage and monitor food recipe data in a structured way',
+        darkMode: 'Dark Mode',
+        lightMode: 'Light Mode',
+        apiOnline: 'Connected to API',
+        apiOffline: 'API Disconnected',
+        formCardTitle: 'Add New Recipe',
+        labelName: 'Recipe Name',
+        phName: 'Example: Special Fried Rice',
+        labelCode: 'Recipe Code',
+        phCode: 'Example: RCP-001',
+        labelDuration: 'Duration (minutes)',
+        labelServings: 'Servings',
+        labelCategory: 'Category',
+        phCategory: 'Example: Main Course',
+        labelInstructions: 'Instructions',
+        labelOptional: '(optional)',
+        phInstructions: 'Write brief preparation steps...',
+        submitBtn: 'Save Recipe',
+        listCardTitle: 'Recipe List',
+        refreshBtn: 'Refresh',
+        refreshTitle: 'Reload data',
+        thCode: 'Code',
+        thName: 'Recipe Name',
+        thDuration: 'Duration',
+        thServings: 'Servings',
+        thCategory: 'Category',
+        recipeUnit: 'recipes',
+        minuteUnit: 'min',
+        servingUnit: 'servings',
+        loading: 'Loading recipes...',
+        empty: 'No recipes saved yet. Add your first recipe.',
+        errorBackend: 'Unable to connect to backend (http://localhost:3000).',
+        errorSave: 'An error occurred while saving data.',
+        errorConnect: 'Failed to connect to the backend server.',
+        saveSuccess: (name, code) => `Recipe "${name}" (${code}) saved successfully!`
+      },
+      ar: {
+        dir: 'rtl',
+        pageTitle: 'إدارة الوصفات',
+        brandTitle: 'إدارة الوصفات',
+        brandSubtitle: 'إدارة ومتابعة بيانات وصفات الطعام بشكل منظم',
+        darkMode: 'الوضع الداكن',
+        lightMode: 'الوضع الفاتح',
+        apiOnline: 'متصل بالـ API',
+        apiOffline: 'انقطع الاتصال بالـ API',
+        formCardTitle: 'إضافة وصفة جديدة',
+        labelName: 'اسم الوصفة',
+        phName: 'مثال: أرز مقلي خاص',
+        labelCode: 'رمز الوصفة',
+        phCode: 'مثال: RCP-001',
+        labelDuration: 'المدة (دقيقة)',
+        labelServings: 'الحصص',
+        labelCategory: 'الفئة',
+        phCategory: 'مثال: طعام',
+        labelInstructions: 'التعليمات',
+        labelOptional: '(اختياري)',
+        phInstructions: 'اكتب خطوات التحضير باختصار...',
+        submitBtn: 'حفظ الوصفة',
+        listCardTitle: 'قائمة الوصفات',
+        refreshBtn: 'تحديث',
+        refreshTitle: 'إعادة تحميل البيانات',
+        thCode: 'الرمز',
+        thName: 'اسم الوصفة',
+        thDuration: 'المدة',
+        thServings: 'الحصص',
+        thCategory: 'الفئة',
+        recipeUnit: 'وصفات',
+        minuteUnit: 'دقيقة',
+        servingUnit: 'حصة',
+        loading: 'جاري تحميل الوصفات...',
+        empty: 'لا توجد وصفات محفوظة بعد. أضف أول وصفة لك.',
+        errorBackend: 'تعذر الاتصال بالخادم الخلفي (http://localhost:3000).',
+        errorSave: 'حدث خطأ أثناء حفظ البيانات.',
+        errorConnect: 'فشل الاتصال بالخادم الخلفي.',
+        saveSuccess: (name, code) => `تم حفظ الوصفة "${name}" (${code}) بنجاح!`
+      },
+      zh: {
+        dir: 'ltr',
+        pageTitle: '食谱管理',
+        brandTitle: '食谱管理',
+        brandSubtitle: '结构化管理和查看美食食谱数据',
+        darkMode: '深色模式',
+        lightMode: '浅色模式',
+        apiOnline: 'API 已连接',
+        apiOffline: 'API 已断开',
+        formCardTitle: '添加新食谱',
+        labelName: '食谱名称',
+        phName: '例如：招牌炒饭',
+        labelCode: '食谱编号',
+        phCode: '例如：RCP-001',
+        labelDuration: '时长（分钟）',
+        labelServings: '份量',
+        labelCategory: '分类',
+        phCategory: '例如：主食',
+        labelInstructions: '制作步骤',
+        labelOptional: '（选填）',
+        phInstructions: '请简述制作步骤...',
+        submitBtn: '保存食谱',
+        listCardTitle: '食谱列表',
+        refreshBtn: '刷新',
+        refreshTitle: '重新加载数据',
+        thCode: '编号',
+        thName: '食谱名称',
+        thDuration: '时长',
+        thServings: '份量',
+        thCategory: '分类',
+        recipeUnit: '个食谱',
+        minuteUnit: '分钟',
+        servingUnit: '人份',
+        loading: '正在加载食谱...',
+        empty: '暂无保存的食谱，请添加您的第一个食谱。',
+        errorBackend: '无法连接到后端服务 (http://localhost:3000)。',
+        errorSave: '保存数据时发生错误。',
+        errorConnect: '连接后端服务器失败。',
+        saveSuccess: (name, code) => `食谱“${name}” (${code}) 保存成功！`
+      },
+      ja: {
+        dir: 'ltr',
+        pageTitle: 'レシピ管理',
+        brandTitle: 'レシピ管理',
+        brandSubtitle: '料理レシピデータを整理して管理・確認できます',
+        darkMode: 'ダークモード',
+        lightMode: 'ライトモード',
+        apiOnline: 'API 接続中',
+        apiOffline: 'API 切断',
+        formCardTitle: '新しいレシピを追加',
+        labelName: 'レシピ名',
+        phName: '例：特製チャーハン',
+        labelCode: 'レシピコード',
+        phCode: '例：RCP-001',
+        labelDuration: '調理時間（分）',
+        labelServings: '分量（人前）',
+        labelCategory: 'カテゴリ',
+        phCategory: '例：主食',
+        labelInstructions: '作り方',
+        labelOptional: '（任意）',
+        phInstructions: '簡単な手順を入力してください...',
+        submitBtn: 'レシピを保存',
+        listCardTitle: 'レシピ一覧',
+        refreshBtn: '更新',
+        refreshTitle: 'データを再読み込み',
+        thCode: 'コード',
+        thName: 'レシピ名',
+        thDuration: '時間',
+        thServings: '分量',
+        thCategory: 'カテゴリ',
+        recipeUnit: '件',
+        minuteUnit: '分',
+        servingUnit: '人前',
+        loading: 'レシピを読み込み中...',
+        empty: '保存されたレシピはまだありません。最初のレシピを追加しましょう。',
+        errorBackend: 'バックエンド (http://localhost:3000) に接続できません。',
+        errorSave: 'データの保存中にエラーが発生しました。',
+        errorConnect: 'バックエンドサーバーへの接続に失敗しました。',
+        saveSuccess: (name, code) => `レシピ「${name}」(${code}) を保存しました！`
+      }
+    };
+
+    function t() {
+      return translations[currentLang] || translations.id;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = translations[lang] ? lang : 'id';
+      localStorage.setItem('lang', currentLang);
+      langSelect.value = currentLang;
+
+      const dict = t();
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = dict.dir;
+      document.title = dict.pageTitle;
+
+      document.getElementById('brandTitle').textContent = dict.brandTitle;
+      document.getElementById('brandSubtitle').textContent = dict.brandSubtitle;
+      document.getElementById('formCardTitle').textContent = dict.formCardTitle;
+      document.getElementById('labelName').textContent = dict.labelName;
+      document.getElementById('name').placeholder = dict.phName;
+      document.getElementById('labelCode').textContent = dict.labelCode;
+      document.getElementById('code').placeholder = dict.phCode;
+      document.getElementById('labelDuration').textContent = dict.labelDuration;
+      document.getElementById('labelServings').textContent = dict.labelServings;
+      document.getElementById('labelCategory').textContent = dict.labelCategory;
+      document.getElementById('category').placeholder = dict.phCategory;
+      document.getElementById('labelInstructions').textContent = dict.labelInstructions;
+      document.getElementById('labelOptional').textContent = dict.labelOptional;
+      document.getElementById('instructions').placeholder = dict.phInstructions;
+      document.getElementById('submitBtnText').textContent = dict.submitBtn;
+      document.getElementById('listCardTitle').textContent = dict.listCardTitle;
+      document.getElementById('refreshBtnText').textContent = dict.refreshBtn;
+      document.getElementById('refreshBtn').title = dict.refreshTitle;
+      document.getElementById('thCode').textContent = dict.thCode;
+      document.getElementById('thName').textContent = dict.thName;
+      document.getElementById('thDuration').textContent = dict.thDuration;
+      document.getElementById('thServings').textContent = dict.thServings;
+      document.getElementById('thCategory').textContent = dict.thCategory;
+
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      document.getElementById('themeText').textContent = currentTheme === 'dark' ? dict.lightMode : dict.darkMode;
+
+      setApiStatus(isApiOnline);
+      renderRecipes(cachedRecipes);
+    }
+
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      const dict = t();
+
+      if (theme === 'dark') {
+        themeText.textContent = dict.lightMode;
+        themeIcon.setAttribute('data-lucide', 'sun');
+      } else {
+        themeText.textContent = dict.darkMode;
+        themeIcon.setAttribute('data-lucide', 'moon');
+      }
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    langSelect.addEventListener('change', (e) => {
+      applyLanguage(e.target.value);
+    });
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
+
+    function showAlert(type, message) {
+      alertBox.className = `alert show ${type}`;
+      alertMessage.textContent = message;
+      alertIcon.setAttribute('data-lucide', type === 'success' ? 'check-circle-2' : 'alert-circle');
+      lucide.createIcons();
+    }
+
+    function hideAlert() {
+      alertBox.className = 'alert';
+    }
+
+    function setApiStatus(online) {
+      isApiOnline = online;
+      const dict = t();
+      if (online) {
+        apiStatus.classList.remove('offline');
+        apiStatus.innerHTML = `<span class="dot"></span><span>${dict.apiOnline}</span>`;
+      } else {
+        apiStatus.classList.add('offline');
+        apiStatus.innerHTML = `<span class="dot"></span><span>${dict.apiOffline}</span>`;
+      }
+    }
+
+    function renderRecipes(data) {
+      const dict = t();
+      recipeCount.textContent = `${data.length} ${dict.recipeUnit}`;
+
+      if (!isApiOnline) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i data-lucide="wifi-off"></i>
+                <p>${dict.errorBackend}</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (!data.length) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <i data-lucide="inbox"></i>
+                <p>${dict.empty}</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      tableBody.innerHTML = data
+        .map(
+          (recipe) => `
+            <tr>
+              <td><span class="code-badge">${recipe.code}</span></td>
+              <td><span class="recipe-name">${recipe.name}</span></td>
+              <td>
+                <span class="meta-cell">
+                  <i data-lucide="clock"></i>
+                  ${recipe.duration} ${dict.minuteUnit}
+                </span>
+              </td>
+              <td>
+                <span class="meta-cell">
+                  <i data-lucide="users"></i>
+                  ${recipe.servings} ${dict.servingUnit}
+                </span>
+              </td>
+              <td>
+                <span class="category-badge">${recipe.category}</span>
+              </td>
+            </tr>
+          `,
+        )
+        .join('');
+
+      lucide.createIcons();
+    }
+
+    async function loadRecipes() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error('Gagal memuat data');
+        const data = await res.json();
+        cachedRecipes = data;
+        setApiStatus(true);
+        renderRecipes(data);
+      } catch (err) {
+        setApiStatus(false);
+        renderRecipes([]);
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      const dict = t();
+
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        code: document.getElementById('code').value.trim(),
+        duration: Number(document.getElementById('duration').value),
+        servings: Number(document.getElementById('servings').value),
+        category: document.getElementById('category').value.trim(),
+        instructions: document.getElementById('instructions').value.trim() || undefined,
+      };
+
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+          const msg = Array.isArray(result.message)
+            ? result.message.join(', ')
+            : result.message || dict.errorSave;
+          showAlert('error', msg);
+          return;
+        }
+
+        showAlert('success', dict.saveSuccess(result.name, result.code));
+        form.reset();
+        loadRecipes();
+      } catch (err) {
+        setApiStatus(false);
+        showAlert('error', dict.errorConnect);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    applyTheme(localStorage.getItem('theme') || 'light');
+    applyLanguage(currentLang);
+    loadRecipes();
+  </script>
+</body>
+</html>
